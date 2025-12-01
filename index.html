@@ -3,92 +3,463 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PWA Geolocalización</title>
+  <title>GeoPWA - Geolocalización Avanzada</title>
 
   <!-- RUTA CORRECTA PARA GITHUB PAGES -->
   <link rel="manifest" href="./manifest.webmanifest" />
+  
+  <!-- Iconos de FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <style>
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      margin: 1.5rem;
-      max-width: 600px;
+    :root {
+      --primary-color: #4f46e5;
+      --primary-dark: #3730a3;
+      --secondary-color: #10b981;
+      --danger-color: #ef4444;
+      --warning-color: #f59e0b;
+      --light-bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --border-color: #e2e8f0;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --radius: 12px;
+      --transition: all 0.3s ease;
     }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      padding: 2rem;
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+      color: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    header p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-color);
+      transition: var(--transition);
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.5rem;
+      margin-bottom: 1.25rem;
+      color: var(--primary-color);
+    }
+
+    .card-title i {
+      font-size: 1.4rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
     button {
-      padding: 0.7rem 1.2rem;
-      border-radius: 0.5rem;
+      padding: 0.9rem 1.8rem;
+      border-radius: var(--radius);
       border: none;
       cursor: pointer;
+      font-weight: 600;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: var(--transition);
+      flex: 1;
+      min-width: 200px;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    #btn-ubicacion {
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+      color: white;
+    }
+
+    #btn-ubicacion:hover {
+      background: linear-gradient(135deg, var(--primary-dark), #312e81);
+    }
+
+    #btn-detener {
+      background: linear-gradient(135deg, var(--danger-color), #dc2626);
+      color: white;
+    }
+
+    #btn-detener:hover {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+    }
+
+    button:disabled {
+      background: #cbd5e1;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .location-data {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .data-item {
+      background-color: var(--light-bg);
+      padding: 1.25rem;
+      border-radius: var(--radius);
+      border-left: 4px solid var(--primary-color);
+    }
+
+    .data-item .label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .data-item .value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      word-break: break-all;
+    }
+
+    .data-item.warning {
+      border-left-color: var(--warning-color);
+    }
+
+    .data-item.success {
+      border-left-color: var(--secondary-color);
+    }
+
+    .map-link {
+      display: inline-block;
+      margin-top: 1.5rem;
+      padding: 0.9rem 1.8rem;
+      background-color: var(--secondary-color);
+      color: white;
+      text-decoration: none;
+      border-radius: var(--radius);
+      font-weight: 600;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .map-link:hover {
+      background-color: #0da271;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .map-link i {
       margin-right: 0.5rem;
     }
-    #btn-ubicacion {
-      background: #2563eb;
-      color: white;
-    }
-    #btn-detener {
-      background: #ef4444;
-      color: white;
-    }
-    .card {
-      border-radius: 0.75rem;
-      padding: 1rem;
-      background: #f9fafb;
-      margin-top: 1rem;
-      border: 1px solid #e5e7eb;
-    }
-    .label {
+
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 2rem;
       font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
     }
-    code {
-      background: #f3f4f6;
-      padding: 0.1rem 0.3rem;
-      border-radius: 0.25rem;
+
+    .status-indicator.pending {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+
+    .status-indicator.granted {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+
+    .status-indicator.denied {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+
+    .status-indicator.unknown {
+      background-color: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .status-pending .status-dot {
+      background-color: #f59e0b;
+      animation: pulse 2s infinite;
+    }
+
+    .status-granted .status-dot {
+      background-color: #10b981;
+    }
+
+    .status-denied .status-dot {
+      background-color: #ef4444;
+    }
+
+    .status-unknown .status-dot {
+      background-color: #8b5cf6;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .ios-notes {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border-left: 4px solid var(--warning-color);
+    }
+
+    .ios-notes .card-title {
+      color: #92400e;
+    }
+
+    .ios-notes ul {
+      padding-left: 1.5rem;
+    }
+
+    .ios-notes li {
+      margin-bottom: 0.75rem;
+      padding-left: 0.5rem;
+    }
+
+    .ios-notes strong {
+      color: #92400e;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 1rem;
+      }
+      
+      header h1 {
+        font-size: 2rem;
+      }
+      
+      button {
+        min-width: 100%;
+      }
+      
+      .location-data {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      header h1 {
+        font-size: 1.75rem;
+      }
+      
+      .card {
+        padding: 1.25rem;
+      }
+      
+      .data-item .value {
+        font-size: 1.25rem;
+      }
     }
   </style>
 </head>
 <body>
-  <h1>PWA con Geolocalización</h1>
-  <p>
-    Esta aplicación obtiene tu ubicación usando la
-    <code>Geolocation API</code>. Funciona en navegadores modernos,
-    incluyendo dispositivos Apple (iOS / iPadOS), siempre que se use
-    <strong>HTTPS</strong> o <strong>localhost</strong>.
-  </p>
+  <div class="container">
+    <header>
+      <h1><i class="fas fa-map-marker-alt"></i> GeoPWA</h1>
+      <p>Una aplicación web progresiva para obtener y monitorear tu ubicación geográfica en tiempo real</p>
+    </header>
 
-  <div class="card">
-    <button id="btn-ubicacion">Obtener / Ver ubicación</button>
-    <button id="btn-detener" disabled>Detener seguimiento</button>
+    <main>
+      <div class="card">
+        <h2 class="card-title"><i class="fas fa-satellite"></i> Control de Geolocalización</h2>
+        
+        <div class="status-indicator status-unknown" id="status-indicator">
+          <span class="status-dot"></span>
+          <span>Estado de permisos: <span id="permiso">desconocido</span></span>
+        </div>
+        
+        <div class="controls">
+          <button id="btn-ubicacion">
+            <i class="fas fa-location-crosshairs"></i> Obtener / Ver ubicación
+          </button>
+          <button id="btn-detener" disabled>
+            <i class="fas fa-stop-circle"></i> Detener seguimiento
+          </button>
+        </div>
 
-    <p><span class="label">Estado de permisos:</span> <span id="permiso">desconocido</span></p>
+        <div class="location-data">
+          <div class="data-item">
+            <div class="label"><i class="fas fa-globe-americas"></i> Latitud</div>
+            <div class="value" id="lat">-</div>
+          </div>
+          
+          <div class="data-item">
+            <div class="label"><i class="fas fa-globe-americas"></i> Longitud</div>
+            <div class="value" id="lng">-</div>
+          </div>
+          
+          <div class="data-item warning">
+            <div class="label"><i class="fas fa-bullseye"></i> Precisión (metros)</div>
+            <div class="value" id="acc">-</div>
+          </div>
+          
+          <div class="data-item success">
+            <div class="label"><i class="fas fa-clock"></i> Última actualización</div>
+            <div class="value" id="timestamp">-</div>
+          </div>
+        </div>
 
-    <p><span class="label">Latitud:</span> <span id="lat">-</span></p>
-    <p><span class="label">Longitud:</span> <span id="lng">-</span></p>
-    <p><span class="label">Precisión (m):</span> <span id="acc">-</span></p>
+        <a id="link-maps" href="#" target="_blank" rel="noopener noreferrer" class="map-link" style="display:none;">
+          <i class="fas fa-map-marked-alt"></i> Ver ubicación en Google Maps
+        </a>
 
-    <p><span class="label">Última actualización:</span> <span id="timestamp">-</span></p>
+        <p id="mensaje" style="margin-top: 1.5rem; color: var(--text-secondary); font-style: italic;"></p>
+      </div>
 
-    <p>
-      <a id="link-maps" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">
-        Ver en mapa
-      </a>
-    </p>
+      <div class="card ios-notes">
+        <h2 class="card-title"><i class="fab fa-apple"></i> Notas para dispositivos Apple</h2>
+        <p style="margin-bottom: 1rem;">Para obtener la mejor experiencia en iPhone o iPad:</p>
+        <ul>
+          <li>Asegúrate de usar <strong>HTTPS</strong> al probar en un dispositivo físico.</li>
+          <li>En iOS, la aplicación solo puede obtener ubicación cuando está activamente en uso.</li>
+          <li>Si no ves el cuadro de permiso, revisa en: Ajustes → Privacidad y seguridad → Localización → Safari / app instalada.</li>
+          <li>Siempre inicia la geolocalización con un clic (no al cargar la página).</li>
+          <li>Para una mejor precisión, activa los servicios de ubicación de alta precisión en tu dispositivo.</li>
+        </ul>
+      </div>
+    </main>
 
-    <p id="mensaje" style="color:#6b7280;"></p>
-  </div>
-
-  <div class="card">
-    <h2>Notas para iOS (iPhone / iPad)</h2>
-    <ul>
-      <li>Asegúrate de usar <strong>HTTPS</strong> al probar en un dispositivo físico.</li>
-      <li>En iOS, la app solo puede obtener ubicación cuando está en uso.</li>
-      <li>Si no ves el cuadro de permiso, revisa:
-        Ajustes → Privacidad y seguridad → Localización → Safari / app instalada.
-      </li>
-      <li>Siempre inicia la geolocalización con un clic (no al cargar la página).</li>
-    </ul>
+    <footer>
+      <p>GeoPWA &copy; 2023 - Aplicación Web Progresiva con Geolocalización</p>
+      <p style="margin-top: 0.5rem; font-size: 0.8rem;">
+        <i class="fas fa-shield-alt"></i> Tu ubicación nunca se almacena en servidores externos
+      </p>
+    </footer>
   </div>
 
   <!-- RUTA CORRECTA PARA GITHUB PAGES -->
   <script src="./app.js"></script>
+  
+  <script>
+    // Actualizar el estado de permisos en la UI
+    document.addEventListener('DOMContentLoaded', function() {
+      // Función para actualizar el indicador de estado
+      function updatePermissionStatus(status) {
+        const permisoElement = document.getElementById('permiso');
+        const statusIndicator = document.getElementById('status-indicator');
+        
+        // Eliminar clases previas
+        statusIndicator.classList.remove('status-granted', 'status-denied', 'status-unknown', 'status-pending');
+        
+        // Actualizar texto
+        permisoElement.textContent = status;
+        
+        // Aplicar clase y estilo correspondiente
+        if (status === 'granted') {
+          statusIndicator.classList.add('status-granted');
+          permisoElement.textContent = 'concedido';
+        } else if (status === 'denied') {
+          statusIndicator.classList.add('status-denied');
+          permisoElement.textContent = 'denegado';
+        } else if (status === 'prompt') {
+          statusIndicator.classList.add('status-pending');
+          permisoElement.textContent = 'pendiente';
+        } else {
+          statusIndicator.classList.add('status-unknown');
+          permisoElement.textContent = 'desconocido';
+        }
+      }
+      
+      // Inicializar con estado desconocido
+      updatePermissionStatus('unknown');
+      
+      // Simular el cambio de estado cuando se obtienen permisos (esto se manejará en app.js)
+      // Esta es solo una interfaz visual inicial
+    });
+  </script>
 </body>
 </html>
